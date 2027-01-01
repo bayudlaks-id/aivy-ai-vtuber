@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aivy Valerienne | Avatar Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="player">
+    <header>
+      <h1>Aivy Valerienne</h1>
+      <p>AI VTuber · The Azure Rose</p>
+    </header>
+
+    <section class="avatar-container">
+      <img
+        id="aivy-avatar"
+        src="assets/avatar/idle.png"
+        alt="Aivy Valerienne"
+      >
+
+      <div class="status" id="status">
+        IDLE
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="start-mic">Start Microphone</button>
+      <button id="stop-mic" disabled>Stop Microphone</button>
+    </section>
+
+    <section class="volume-section">
+      <p>Microphone Activity</p>
+      <div class="volume-track">
+        <div id="volume-level"></div>
+      </div>
+    </section>
+
+    <p id="message">Aivy is waiting...</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
