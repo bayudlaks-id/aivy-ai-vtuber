@@ -12,17 +12,20 @@ const chatInput = document.getElementById("chat-input");
 const chatHistory = document.getElementById("chat-history");
 const sendButton = document.getElementById("send-button");
 
-const API_URL = "https://aivy-ai-brain.bayudlaks.workers.dev/chat";
+const API_URL =
+  "https://aivy-ai-brain.bayudlaks.workers.dev/chat";
 
-let audioContext;
-let analyser;
-let microphone;
-let animationId;
-let stream;
+let audioContext = null;
+let analyser = null;
+let microphone = null;
+let animationId = null;
+let stream = null;
 
 const THRESHOLD = 18;
 
-// MICROPHONE
+// ==================================
+// MICROPHONE SYSTEM
+// ==================================
 
 async function startMicrophone() {
   try {
@@ -37,29 +40,39 @@ async function startMicrophone() {
     analyser = audioContext.createAnalyser();
     analyser.fftSize = 256;
 
-    microphone = audioContext.createMediaStreamSource(stream);
+    microphone =
+      audioContext.createMediaStreamSource(stream);
+
     microphone.connect(analyser);
 
     startButton.disabled = true;
     stopButton.disabled = false;
 
     message.textContent = "Aivy is listening...";
+
     detectVoice();
 
   } catch (error) {
-    message.textContent = "Microphone error: " + error.message;
+    message.textContent =
+      "Microphone error: " + error.message;
   }
 }
 
 function detectVoice() {
-  const data = new Uint8Array(analyser.frequencyBinCount);
+  if (!analyser) return;
+
+  const data = new Uint8Array(
+    analyser.frequencyBinCount
+  );
 
   function update() {
+    if (!analyser) return;
+
     analyser.getByteFrequencyData(data);
 
     let sum = 0;
 
-    for (let value of data) {
+    for (const value of data) {
       sum += value;
     }
 
@@ -83,7 +96,10 @@ function detectVoice() {
 }
 
 function stopMicrophone() {
-  cancelAnimationFrame(animationId);
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
 
   if (stream) {
     stream.getTracks().forEach(track => track.stop());
@@ -95,8 +111,12 @@ function stopMicrophone() {
     audioContext = null;
   }
 
+  analyser = null;
+  microphone = null;
+
   avatar.src = "assets/avatar/idle.png";
   status.textContent = "IDLE";
+
   message.textContent = "Aivy is waiting...";
   volumeLevel.style.width = "0%";
 
@@ -104,29 +124,44 @@ function stopMicrophone() {
   stopButton.disabled = true;
 }
 
-// CHAT WITH GEMINI
+// ==================================
+// CHAT DISPLAY
+// ==================================
 
 function addChatMessage(sender, text) {
   const paragraph = document.createElement("p");
   const label = document.createElement("strong");
 
   label.textContent = sender + ": ";
+
   paragraph.appendChild(label);
-  paragraph.appendChild(document.createTextNode(text));
+  paragraph.appendChild(
+    document.createTextNode(text)
+  );
 
   chatHistory.appendChild(paragraph);
+
+  chatHistory.scrollTop = chatHistory.scrollHeight;
 }
+
+// ==================================
+// GEMINI AI CONNECTION
+// ==================================
 
 async function sendMessage(userMessage) {
   sendButton.disabled = true;
+  chatInput.disabled = true;
+
   message.textContent = "Aivy is thinking...";
 
   try {
     const response = await fetch(API_URL, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json"
       },
+
       body: JSON.stringify({
         message: userMessage
       })
@@ -135,25 +170,46 @@ async function sendMessage(userMessage) {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "API request failed.");
+      const details =
+        result.details ||
+        result.error ||
+        "Unknown server error";
+
+      throw new Error(
+        "HTTP " + response.status + ": " + details
+      );
     }
 
     if (!result.reply) {
-      throw new Error("Aivy returned an empty response.");
+      throw new Error(
+        "Gemini returned an empty response."
+      );
     }
 
     addChatMessage("Aivy", result.reply);
+
     message.textContent = "Aivy is ready.";
 
   } catch (error) {
-    addChatMessage("System", "Error: " + error.message);
+    console.error("Aivy AI Error:", error);
+
+    addChatMessage(
+      "System",
+      "Error: " + error.message
+    );
+
     message.textContent = "Connection error.";
 
   } finally {
     sendButton.disabled = false;
+    chatInput.disabled = false;
     chatInput.focus();
   }
 }
+
+// ==================================
+// CHAT INPUT
+// ==================================
 
 chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -169,7 +225,17 @@ chatForm.addEventListener("submit", async (event) => {
   await sendMessage(userMessage);
 });
 
+// ==================================
 // BUTTON EVENTS
+// ==================================
 
-startButton.addEventListener("click", startMicrophone);
-stopButton.addEventListener("click", stopMicrophone);
+startButton.addEventListener(
+  "click",
+  startMicrophone
+);
+
+stopButton.addEventListener(
+  "click",
+  stopMicrophone
+);
+
