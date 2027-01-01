@@ -4,12 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aivy Valerienne | Avatar Player</title>
+  <title>Aivy Valerienne | AI VTuber</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
+<body>
   <main class="player">
+
     <header>
       <h1>Aivy Valerienne</h1>
       <p>AI VTuber · The Azure Rose</p>
@@ -22,9 +23,7 @@
         alt="Aivy Valerienne"
       >
 
-      <div class="status" id="status">
-        IDLE
-      </div>
+      <div class="status" id="status">IDLE</div>
     </section>
 
     <section class="controls">
@@ -39,7 +38,31 @@
       </div>
     </section>
 
+    <section class="chat-section">
+      <h2>Talk with Aivy</h2>
+
+      <div id="chat-history">
+        <p><strong>Aivy:</strong> Hello! I'm Aivy. Let's talk!</p>
+      </div>
+
+      <form id="chat-form">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Say something to Aivy..."
+          maxlength="2000"
+          autocomplete="off"
+          required
+        >
+
+        <button type="submit" id="send-button">
+          Send
+        </button>
+      </form>
+    </section>
+
     <p id="message">Aivy is waiting...</p>
+
   </main>
 
   <script src="app.js"></script>
