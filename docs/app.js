@@ -15,227 +15,262 @@ const sendButton = document.getElementById("send-button");
 const API_URL =
   "https://aivy-ai-brain.bayudlaks.workers.dev/chat";
 
-let audioContext = null;
-let analyser = null;
-let microphone = null;
-let animationId = null;
-let stream = null;
+  const REQUEST_TIMEOUT = 35000;
 
-const THRESHOLD = 18;
+  let audioContext = null;
+  let analyser = null;
+  let microphone = null;
+  let animationId = null;
+  let stream = null;
 
-// ==================================
-// MICROPHONE SYSTEM
-// ==================================
+  const THRESHOLD = 18;
 
-async function startMicrophone() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: true
-    });
+  // ==================================
+  // MICROPHONE SYSTEM
+  // ==================================
 
-    audioContext = new (
-      window.AudioContext || window.webkitAudioContext
-    )();
+  async function startMicrophone() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+              audio: true
+                  });
 
-    analyser = audioContext.createAnalyser();
-    analyser.fftSize = 256;
+                      audioContext = new (
+                            window.AudioContext || window.webkitAudioContext
+                                )();
 
-    microphone =
-      audioContext.createMediaStreamSource(stream);
+                                    analyser = audioContext.createAnalyser();
+                                        analyser.fftSize = 256;
 
-    microphone.connect(analyser);
+                                            microphone =
+                                                  audioContext.createMediaStreamSource(stream);
 
-    startButton.disabled = true;
-    stopButton.disabled = false;
+                                                      microphone.connect(analyser);
 
-    message.textContent = "Aivy is listening...";
+                                                          startButton.disabled = true;
+                                                              stopButton.disabled = false;
 
-    detectVoice();
+                                                                  message.textContent = "Aivy is listening...";
 
-  } catch (error) {
-    message.textContent =
-      "Microphone error: " + error.message;
-  }
-}
+                                                                      detectVoice();
 
-function detectVoice() {
-  if (!analyser) return;
+                                                                        } catch (error) {
+                                                                            message.textContent =
+                                                                                  "Microphone error: " + error.message;
+                                                                                    }
+                                                                                    }
 
-  const data = new Uint8Array(
-    analyser.frequencyBinCount
-  );
+                                                                                    function detectVoice() {
+                                                                                      if (!analyser) return;
 
-  function update() {
-    if (!analyser) return;
+                                                                                        const data = new Uint8Array(
+                                                                                            analyser.frequencyBinCount
+                                                                                              );
 
-    analyser.getByteFrequencyData(data);
+                                                                                                function update() {
+                                                                                                    if (!analyser) return;
 
-    let sum = 0;
+                                                                                                        analyser.getByteFrequencyData(data);
 
-    for (const value of data) {
-      sum += value;
-    }
+                                                                                                            let sum = 0;
 
-    const volume = sum / data.length;
+                                                                                                                for (const value of data) {
+                                                                                                                      sum += value;
+                                                                                                                          }
 
-    volumeLevel.style.width =
-      Math.min(volume * 3, 100) + "%";
+                                                                                                                              const volume = sum / data.length;
 
-    if (volume > THRESHOLD) {
-      avatar.src = "assets/avatar/talking.png";
-      status.textContent = "TALKING";
-    } else {
-      avatar.src = "assets/avatar/idle.png";
-      status.textContent = "IDLE";
-    }
+                                                                                                                                  volumeLevel.style.width =
+                                                                                                                                        Math.min(volume * 3, 100) + "%";
 
-    animationId = requestAnimationFrame(update);
-  }
+                                                                                                                                            if (volume > THRESHOLD) {
+                                                                                                                                                  avatar.src = "assets/avatar/talking.png";
+                                                                                                                                                        status.textContent = "TALKING";
+                                                                                                                                                            } else {
+                                                                                                                                                                  avatar.src = "assets/avatar/idle.png";
+                                                                                                                                                                        status.textContent = "IDLE";
+                                                                                                                                                                            }
 
-  update();
-}
+                                                                                                                                                                                animationId = requestAnimationFrame(update);
+                                                                                                                                                                                  }
 
-function stopMicrophone() {
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId);
-    animationId = null;
-  }
+                                                                                                                                                                                    update();
+                                                                                                                                                                                    }
 
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
+                                                                                                                                                                                    function stopMicrophone() {
+                                                                                                                                                                                      if (animationId !== null) {
+                                                                                                                                                                                          cancelAnimationFrame(animationId);
+                                                                                                                                                                                              animationId = null;
+                                                                                                                                                                                                }
 
-  if (audioContext) {
-    audioContext.close();
-    audioContext = null;
-  }
+                                                                                                                                                                                                  if (stream) {
+                                                                                                                                                                                                      stream.getTracks().forEach(track => track.stop());
+                                                                                                                                                                                                          stream = null;
+                                                                                                                                                                                                            }
 
-  analyser = null;
-  microphone = null;
+                                                                                                                                                                                                              if (audioContext) {
+                                                                                                                                                                                                                  audioContext.close();
+                                                                                                                                                                                                                      audioContext = null;
+                                                                                                                                                                                                                        }
 
-  avatar.src = "assets/avatar/idle.png";
-  status.textContent = "IDLE";
+                                                                                                                                                                                                                          analyser = null;
+                                                                                                                                                                                                                            microphone = null;
 
-  message.textContent = "Aivy is waiting...";
-  volumeLevel.style.width = "0%";
+                                                                                                                                                                                                                              avatar.src = "assets/avatar/idle.png";
+                                                                                                                                                                                                                                status.textContent = "IDLE";
 
-  startButton.disabled = false;
-  stopButton.disabled = true;
-}
+                                                                                                                                                                                                                                  message.textContent = "Aivy is waiting...";
+                                                                                                                                                                                                                                    volumeLevel.style.width = "0%";
 
-// ==================================
-// CHAT DISPLAY
-// ==================================
+                                                                                                                                                                                                                                      startButton.disabled = false;
+                                                                                                                                                                                                                                        stopButton.disabled = true;
+                                                                                                                                                                                                                                        }
 
-function addChatMessage(sender, text) {
-  const paragraph = document.createElement("p");
-  const label = document.createElement("strong");
+                                                                                                                                                                                                                                        // ==================================
+                                                                                                                                                                                                                                        // CHAT DISPLAY
+                                                                                                                                                                                                                                        // ==================================
 
-  label.textContent = sender + ": ";
+                                                                                                                                                                                                                                        function addChatMessage(sender, text) {
+                                                                                                                                                                                                                                          const paragraph = document.createElement("p");
+                                                                                                                                                                                                                                            const label = document.createElement("strong");
 
-  paragraph.appendChild(label);
-  paragraph.appendChild(
-    document.createTextNode(text)
-  );
+                                                                                                                                                                                                                                              label.textContent = sender + ": ";
 
-  chatHistory.appendChild(paragraph);
+                                                                                                                                                                                                                                                paragraph.appendChild(label);
+                                                                                                                                                                                                                                                  paragraph.appendChild(
+                                                                                                                                                                                                                                                      document.createTextNode(text)
+                                                                                                                                                                                                                                                        );
 
-  chatHistory.scrollTop = chatHistory.scrollHeight;
-}
+                                                                                                                                                                                                                                                          chatHistory.appendChild(paragraph);
+                                                                                                                                                                                                                                                            chatHistory.scrollTop = chatHistory.scrollHeight;
+                                                                                                                                                                                                                                                            }
 
-// ==================================
-// GEMINI AI CONNECTION
-// ==================================
+                                                                                                                                                                                                                                                            // ==================================
+                                                                                                                                                                                                                                                            // GEMINI AI CONNECTION
+                                                                                                                                                                                                                                                            // ==================================
 
-async function sendMessage(userMessage) {
-  sendButton.disabled = true;
-  chatInput.disabled = true;
+                                                                                                                                                                                                                                                            async function sendMessage(userMessage) {
+                                                                                                                                                                                                                                                              const controller = new AbortController();
 
-  message.textContent = "Aivy is thinking...";
+                                                                                                                                                                                                                                                                let timedOut = false;
 
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
+                                                                                                                                                                                                                                                                  const timeoutId = setTimeout(() => {
+                                                                                                                                                                                                                                                                      timedOut = true;
+                                                                                                                                                                                                                                                                          controller.abort();
+                                                                                                                                                                                                                                                                            }, REQUEST_TIMEOUT);
 
-      headers: {
-        "Content-Type": "application/json"
-      },
+                                                                                                                                                                                                                                                                              sendButton.disabled = true;
+                                                                                                                                                                                                                                                                                chatInput.disabled = true;
 
-      body: JSON.stringify({
-        message: userMessage
-      })
-    });
+                                                                                                                                                                                                                                                                                  message.textContent = "Aivy is thinking...";
 
-    const result = await response.json();
+                                                                                                                                                                                                                                                                                    try {
+                                                                                                                                                                                                                                                                                        const response = await fetch(API_URL, {
+                                                                                                                                                                                                                                                                                              method: "POST",
 
-    if (!response.ok) {
-      const details =
-        result.details ||
-        result.error ||
-        "Unknown server error";
+                                                                                                                                                                                                                                                                                                    headers: {
+                                                                                                                                                                                                                                                                                                            "Content-Type": "application/json"
+                                                                                                                                                                                                                                                                                                                  },
 
-      throw new Error(
-        "HTTP " + response.status + ": " + details
-      );
-    }
+                                                                                                                                                                                                                                                                                                                        body: JSON.stringify({
+                                                                                                                                                                                                                                                                                                                                message: userMessage
+                                                                                                                                                                                                                                                                                                                                      }),
 
-    if (!result.reply) {
-      throw new Error(
-        "Gemini returned an empty response."
-      );
-    }
+                                                                                                                                                                                                                                                                                                                                            signal: controller.signal
+                                                                                                                                                                                                                                                                                                                                                });
 
-    addChatMessage("Aivy", result.reply);
+                                                                                                                                                                                                                                                                                                                                                    const responseText = await response.text();
 
-    message.textContent = "Aivy is ready.";
+                                                                                                                                                                                                                                                                                                                                                        let result;
 
-  } catch (error) {
-    console.error("Aivy AI Error:", error);
+                                                                                                                                                                                                                                                                                                                                                            try {
+                                                                                                                                                                                                                                                                                                                                                                  result = JSON.parse(responseText);
+                                                                                                                                                                                                                                                                                                                                                                      } catch {
+                                                                                                                                                                                                                                                                                                                                                                            throw new Error(
+                                                                                                                                                                                                                                                                                                                                                                                    "Server returned an invalid response."
+                                                                                                                                                                                                                                                                                                                                                                                          );
+                                                                                                                                                                                                                                                                                                                                                                                              }
 
-    addChatMessage(
-      "System",
-      "Error: " + error.message
-    );
+                                                                                                                                                                                                                                                                                                                                                                                                  if (!response.ok) {
+                                                                                                                                                                                                                                                                                                                                                                                                        throw new Error(
+                                                                                                                                                                                                                                                                                                                                                                                                                "HTTP " + response.status + ": " +
+                                                                                                                                                                                                                                                                                                                                                                                                                        (
+                                                                                                                                                                                                                                                                                                                                                                                                                                  result.details ||
+                                                                                                                                                                                                                                                                                                                                                                                                                                            result.error ||
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      "Unknown server error"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              )
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
 
-    message.textContent = "Connection error.";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if (!result.reply) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  throw new Error(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          "Gemini returned an empty response."
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
 
-  } finally {
-    sendButton.disabled = false;
-    chatInput.disabled = false;
-    chatInput.focus();
-  }
-}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        addChatMessage("Aivy", result.reply);
 
-// ==================================
-// CHAT INPUT
-// ==================================
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            message.textContent = "Aivy is ready.";
 
-chatForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              } catch (error) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  console.error("Aivy AI Error:", error);
 
-  const userMessage = chatInput.value.trim();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      let errorMessage;
 
-  if (!userMessage) return;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          if (timedOut) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                errorMessage =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        "Request timed out. Please try again.";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else if (error.name === "AbortError") {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  errorMessage =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          "Request was cancelled.";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    errorMessage = error.message ||
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "Unable to connect to Aivy AI Brain.";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
 
-  addChatMessage("You", userMessage);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    addChatMessage("System", "Error: " + errorMessage);
 
-  chatInput.value = "";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        message.textContent = "Aivy is waiting.";
 
-  await sendMessage(userMessage);
-});
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          } finally {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              clearTimeout(timeoutId);
 
-// ==================================
-// BUTTON EVENTS
-// ==================================
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  sendButton.disabled = false;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      chatInput.disabled = false;
 
-startButton.addEventListener(
-  "click",
-  startMicrophone
-);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          chatInput.focus();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
 
-stopButton.addEventListener(
-  "click",
-  stopMicrophone
-);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // ==================================
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // CHAT INPUT
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // ==================================
 
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            chatForm.addEventListener("submit", async (event) => {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              event.preventDefault();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                const userMessage = chatInput.value.trim();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  if (!userMessage || sendButton.disabled) return;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    addChatMessage("You", userMessage);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      chatInput.value = "";
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        await sendMessage(userMessage);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        // ==================================
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        // BUTTON EVENTS
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        // ==================================
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        startButton.addEventListener(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          "click",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            startMicrophone
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            );
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            stopButton.addEventListener(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              "click",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                stopMicrophone
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
