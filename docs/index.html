@@ -1,70 +1,692 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aivy Valerienne | AI VTuber</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#10121a">
+  <meta name="description" content="NARA AI Creator Studio — dashboard produksi konten modular.">
+  <title>NARA — AI Creator Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10121a;
+      --panel: #181b27;
+      --panel-2: #1e2231;
+      --panel-3: #252a3b;
+      --line: rgba(255,255,255,.09);
+      --text: #f2f3f8;
+      --muted: #9ba2b7;
+      --soft: #c7cada;
+      --accent: #a78bfa;
+      --accent-2: #7c6cf0;
+      --cyan: #68d5ce;
+      --good: #6dd6a4;
+      --warn: #f0c477;
+      --bad: #f28b91;
+      --radius: 18px;
+      --shadow: 0 16px 40px rgba(0,0,0,.22);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 75% -10%, rgba(124,108,240,.16), transparent 38%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(1440px, 100%); margin: 0 auto; padding: 22px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:13px; min-width:0; }
+    .brand-mark {
+      width:46px; height:46px; display:grid; place-items:center; flex:none;
+      border-radius:15px; color:#171421; font-weight:900; letter-spacing:-1px;
+      background: linear-gradient(145deg, #c7b5ff, #70d7d0); box-shadow:0 8px 24px rgba(124,108,240,.2);
+    }
+    .brand h1 { font-size:18px; line-height:1.15; margin:0; letter-spacing:.12em; }
+    .brand p { color:var(--muted); font-size:12px; margin:4px 0 0; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .version, .tag { border:1px solid var(--line); background:rgba(255,255,255,.035); color:var(--soft); border-radius:999px; padding:7px 11px; font-size:11px; white-space:nowrap; }
+    .layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:20px; align-items:start; }
+    .sidebar { position:sticky; top:18px; padding:14px; border:1px solid var(--line); background:rgba(24,27,39,.86); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .side-label { color:#737b92; font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; padding:8px 10px 10px; }
+    .nav { display:grid; gap:5px; }
+    .nav a { display:flex; gap:11px; align-items:center; text-decoration:none; color:var(--muted); padding:11px 10px; border-radius:11px; font-size:13px; transition:.18s ease; }
+    .nav a:hover, .nav a.active { color:var(--text); background:rgba(167,139,250,.13); }
+    .nav .nav-icon { width:20px; text-align:center; color:var(--accent); font-size:15px; }
+    .side-note { margin:18px 3px 2px; padding:12px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:13px; }
+    .side-note strong { display:block; font-size:12px; margin-bottom:4px; }
+    .side-note p { color:var(--muted); font-size:11px; margin:0; }
+    main { min-width:0; }
+    .welcome { display:flex; justify-content:space-between; align-items:flex-end; gap:15px; margin:3px 0 18px; }
+    .eyebrow { color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; margin-bottom:7px; }
+    h2 { font-size:clamp(23px,3vw,30px); letter-spacing:-.04em; line-height:1.12; margin:0; }
+    .welcome p { color:var(--muted); margin:8px 0 0; font-size:13px; }
+    .date-label { color:var(--muted); font-size:11px; white-space:nowrap; padding-bottom:3px; }
+    .status-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    .status-card, .panel { border:1px solid var(--line); background:linear-gradient(145deg, rgba(30,34,49,.98), rgba(24,27,39,.98)); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .status-card { padding:15px; min-width:0; }
+    .status-head { display:flex; justify-content:space-between; align-items:center; gap:8px; color:var(--muted); font-size:11px; }
+    .status-dot { width:8px; height:8px; border-radius:50%; background:var(--warn); box-shadow:0 0 0 4px rgba(240,196,119,.1); flex:none; }
+    .status-dot.good { background:var(--good); box-shadow:0 0 0 4px rgba(109,214,164,.1); }
+    .status-dot.bad { background:var(--bad); box-shadow:0 0 0 4px rgba(242,139,145,.1); }
+    .status-card strong { display:block; font-size:16px; margin:10px 0 3px; }
+    .status-card small { color:var(--muted); font-size:10px; }
+    .content-grid { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr); gap:16px; align-items:start; }
+    .panel { padding:18px; min-width:0; }
+    .panel + .panel { margin-top:16px; }
+    .panel-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:15px; }
+    .panel-title { font-size:15px; font-weight:750; margin:0; letter-spacing:-.015em; }
+    .panel-subtitle { color:var(--muted); font-size:11px; margin:4px 0 0; }
+    .field { display:grid; gap:6px; margin-bottom:12px; }
+    .field label { font-size:11px; color:var(--soft); font-weight:650; }
+    input, select, textarea {
+      width:100%; border:1px solid var(--line); color:var(--text); background:#121520; outline:none;
+      border-radius:11px; padding:11px 12px; min-height:43px; transition:border-color .15s, box-shadow .15s;
+    }
+    textarea { min-height:88px; resize:vertical; }
+    input:focus, select:focus, textarea:focus { border-color:rgba(167,139,250,.75); box-shadow:0 0 0 3px rgba(167,139,250,.1); }
+    input::placeholder, textarea::placeholder { color:#697187; }
+    .two-fields { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+    .button-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:5px; }
+    .btn { border:1px solid var(--line); background:var(--panel-3); color:var(--text); border-radius:11px; padding:10px 13px; font-weight:700; font-size:12px; transition:transform .15s, opacity .15s, background .15s; }
+    .btn:hover:not(:disabled) { transform:translateY(-1px); background:#30364b; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .btn-primary { border-color:transparent; color:#181426; background:linear-gradient(110deg,#c1aaff,#78d8d0); }
+    .btn-primary:hover:not(:disabled) { background:linear-gradient(110deg,#d0beff,#8be5dc); }
+    .btn-quiet { background:transparent; }
+    .btn-danger { color:#ffc0c3; }
+    .helper { color:var(--muted); font-size:10px; margin:9px 0 0; }
+    .output-box { min-height:230px; max-height:520px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:#dfe1ec; font-size:12px; line-height:1.7; background:#11141e; border:1px solid var(--line); border-radius:13px; padding:14px; }
+    .output-empty { color:#747d93; }
+    .library-list { display:grid; gap:9px; }
+    .idea-card { border:1px solid var(--line); border-radius:13px; padding:12px; background:rgba(255,255,255,.025); }
+    .idea-card.selected { border-color:rgba(167,139,250,.65); background:rgba(167,139,250,.07); }
+    .idea-card-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .idea-card h4 { font-size:12px; margin:0; line-height:1.45; overflow-wrap:anywhere; }
+    .idea-meta { color:var(--muted); font-size:10px; margin-top:5px; }
+    .idea-actions { display:flex; gap:6px; flex:none; }
+    .mini-btn { border:1px solid var(--line); background:transparent; color:var(--soft); border-radius:8px; min-width:30px; min-height:29px; padding:4px 7px; font-size:11px; }
+    .empty-state { color:var(--muted); border:1px dashed var(--line); border-radius:13px; padding:20px 12px; text-align:center; font-size:11px; }
+    .chat-log { display:grid; gap:9px; max-height:275px; overflow:auto; padding:2px 2px 10px; }
+    .chat-msg { border:1px solid var(--line); border-radius:12px; padding:10px 11px; font-size:11px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .chat-msg.user { background:rgba(167,139,250,.08); margin-left:18px; }
+    .chat-msg.assistant { background:rgba(255,255,255,.025); margin-right:18px; }
+    .chat-msg.system { color:var(--warn); background:rgba(240,196,119,.06); }
+    .chat-form { display:flex; gap:7px; margin-top:9px; }
+    .chat-form input { min-width:0; }
+    .workflow { display:grid; gap:0; }
+    .workflow-item { display:flex; gap:11px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
+    .workflow-item:last-child { border-bottom:0; padding-bottom:0; }
+    .workflow-num { width:25px; height:25px; border-radius:8px; background:rgba(167,139,250,.12); color:var(--accent); display:grid; place-items:center; font-size:10px; font-weight:800; flex:none; }
+    .workflow-item strong { display:block; font-size:11px; }
+    .workflow-item small { color:var(--muted); font-size:10px; }
+    .notice { border:1px solid rgba(240,196,119,.22); background:rgba(240,196,119,.055); color:#e8d3a8; border-radius:12px; padding:11px 12px; font-size:10px; line-height:1.6; margin-top:13px; }
+    .toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; pointer-events:none; background:#e9e5ff; color:#171421; border-radius:999px; padding:10px 16px; font-size:11px; font-weight:750; box-shadow:var(--shadow); transition:.2s; z-index:10; max-width:calc(100% - 30px); text-align:center; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    footer { color:#6f778d; font-size:10px; text-align:center; padding:20px 0 5px; }
+    @media (max-width:1000px) {
+      .layout { grid-template-columns:1fr; }
+      .sidebar { position:static; padding:8px; }
+      .side-label, .side-note { display:none; }
+      .nav { display:flex; overflow-x:auto; gap:3px; }
+      .nav a { flex:none; padding:9px 11px; }
+      .content-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:680px) {
+      .app { padding:14px 12px 22px; }
+      .topbar { margin-bottom:16px; }
+      .brand-mark { width:40px; height:40px; }
+      .brand h1 { font-size:15px; }
+      .version { display:none; }
+      .welcome { display:block; }
+      .date-label { display:block; margin-top:10px; }
+      .status-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .status-card { padding:12px; }
+      .panel { padding:14px; }
+      .two-fields { grid-template-columns:1fr; gap:0; }
+      .button-row .btn { flex:1 1 auto; }
+      .chat-form { flex-direction:column; }
+      .chat-form .btn { width:100%; }
+    }
+  </style>
 </head>
-
 <body>
-  <main class="player">
-
-    <header>
-      <h1>Aivy Valerienne</h1>
-      <p>AI VTuber · The Azure Rose</p>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <h1>NARA <span style="color:var(--accent)">STUDIO</span></h1>
+          <p>AI Creator Workspace</p>
+        </div>
+      </div>
+      <div class="top-actions"><span class="version">DEVELOPMENT BUILD 0.1</span><span class="tag">LOCAL-FIRST</span></div>
     </header>
 
-    <section class="avatar-container">
-      <img
-        id="aivy-avatar"
-        src="assets/avatar/idle.png"
-        alt="Aivy Valerienne"
-      >
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-label">Workspace</div>
+        <nav class="nav" aria-label="Navigasi dashboard">
+          <a class="active" href="#overview"><span class="nav-icon">◈</span> Overview</a>
+          <a href="#planner"><span class="nav-icon">✎</span> Content Planner</a>
+          <a href="#output"><span class="nav-icon">▤</span> Draft Studio</a>
+          <a href="#brain"><span class="nav-icon">✧</span> AI Brain</a>
+          <a href="#pipeline"><span class="nav-icon">⌘</span> Pipeline</a>
+        </nav>
+        <div class="side-note">
+          <strong>Development mode</strong>
+          <p>Ide dan draft disimpan di browser perangkat ini. Belum disinkronkan ke cloud.</p>
+        </div>
+      </aside>
 
-      <div class="status" id="status">IDLE</div>
-    </section>
+      <main>
+        <section id="overview" class="welcome">
+          <div>
+            <div class="eyebrow">Creator control center</div>
+            <h2>Selamat datang di NARA.</h2>
+            <p>Ruang kerja untuk merencanakan, menulis, dan mengembangkan konten.</p>
+          </div>
+          <div class="date-label" id="today-label">Tanggal lokal</div>
+        </section>
 
-    <section class="controls">
-      <button id="start-mic">Start Microphone</button>
-      <button id="stop-mic" disabled>Stop Microphone</button>
-    </section>
+        <section class="status-grid" aria-label="Status sistem">
+          <article class="status-card">
+            <div class="status-head"><span>AI Brain</span><span class="status-dot" id="brain-dot"></span></div>
+            <strong id="brain-status">Belum diuji</strong>
+            <small id="brain-detail">Cloudflare Worker · /chat</small>
+          </article>
+          <article class="status-card">
+            <div class="status-head"><span>Voice Engine</span><span class="status-dot"></span></div>
+            <strong>Belum terhubung</strong>
+            <small>Fish Audio · integrasi tahap berikutnya</small>
+          </article>
+          <article class="status-card">
+            <div class="status-head"><span>Video Engine</span><span class="status-dot"></span></div>
+            <strong>Belum dikonfigurasi</strong>
+            <small>FFmpeg · proses rendering</small>
+          </article>
+          <article class="status-card">
+            <div class="status-head"><span>YouTube</span><span class="status-dot"></span></div>
+            <strong>Belum terhubung</strong>
+            <small>OAuth · publikasi manual untuk sekarang</small>
+          </article>
+        </section>
 
-    <section class="volume-section">
-      <p>Microphone Activity</p>
-      <div class="volume-track">
-        <div id="volume-level"></div>
-      </div>
-    </section>
+        <div class="content-grid">
+          <div>
+            <section class="panel" id="planner">
+              <div class="panel-header">
+                <div><h3 class="panel-title">Content Planner</h3><p class="panel-subtitle">Buat dan simpan ide konten di perangkat ini.</p></div>
+                <span class="tag" id="idea-count">0 IDEAS</span>
+              </div>
+              <form id="idea-form">
+                <div class="field">
+                  <label for="idea-title">Judul / ide konten</label>
+                  <input id="idea-title" maxlength="180" placeholder="Contoh: Kenapa manusia sulit melupakan rasa malu?" required>
+                </div>
+                <div class="two-fields">
+                  <div class="field">
+                    <label for="idea-format">Format</label>
+                    <select id="idea-format"><option value="Shorts">YouTube Shorts</option><option value="Long-form">Video panjang</option></select>
+                  </div>
+                  <div class="field">
+                    <label for="idea-category">Kategori</label>
+                    <select id="idea-category">
+                      <option>Psikologi & kehidupan manusia</option><option>Anime & pop culture</option><option>Gaming & digital culture</option><option>Sains, sejarah & teknologi</option><option>Lainnya</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="idea-notes">Catatan / sudut pembahasan</label>
+                  <textarea id="idea-notes" maxlength="2000" placeholder="Apa yang ingin dibahas? Sertakan sumber atau pertanyaan awal bila ada."></textarea>
+                </div>
+                <div class="button-row">
+                  <button class="btn btn-primary" type="submit" id="save-idea-btn">＋ Simpan ide</button>
+                  <button class="btn" type="button" id="clear-form-btn">Bersihkan</button>
+                  <button class="btn" type="button" id="generate-idea-btn">✧ Bantu cari ide (AI)</button>
+                </div>
+                <p class="helper">Penyimpanan menggunakan localStorage browser. Data belum tersedia di perangkat lain.</p>
+              </form>
+            </section>
 
-    <section class="chat-section">
-      <h2>Talk with Aivy</h2>
+            <section class="panel" id="output">
+              <div class="panel-header">
+                <div><h3 class="panel-title">Draft Studio</h3><p class="panel-subtitle">Kembangkan ide terpilih menjadi naskah awal.</p></div>
+                <span class="tag">AI-ASSISTED</span>
+              </div>
+              <div class="field">
+                <label for="script-instructions">Instruksi tambahan (opsional)</label>
+                <textarea id="script-instructions" placeholder="Misalnya: gunakan contoh sehari-hari, hindari klaim medis, sertakan catatan fakta yang perlu diverifikasi."></textarea>
+              </div>
+              <div class="button-row" style="margin-bottom:12px">
+                <button class="btn btn-primary" id="generate-script-btn" type="button">✧ Buat naskah dengan AI</button>
+                <button class="btn" id="copy-output-btn" type="button" disabled>Salin naskah</button>
+                <button class="btn" id="save-output-btn" type="button" disabled>Simpan ke ide</button>
+              </div>
+              <div class="output-box" id="draft-output" aria-live="polite"><span class="output-empty">Naskah yang dihasilkan akan muncul di sini. Pilih ide dari Content Library atau isi ide baru terlebih dahulu.</span></div>
+              <p class="helper">Naskah AI adalah draf. Riset, kutipan, angka, dan klaim faktual harus diverifikasi sebelum dipublikasikan.</p>
+            </section>
 
-      <div id="chat-history">
-        <p><strong>Aivy:</strong> Hello! I'm Aivy. Let's talk!</p>
-      </div>
+            <section class="panel" id="library">
+              <div class="panel-header">
+                <div><h3 class="panel-title">Content Library</h3><p class="panel-subtitle">Daftar ide yang tersimpan secara lokal.</p></div>
+                <button class="btn btn-quiet btn-danger" id="delete-all-btn" type="button">Hapus semua</button>
+              </div>
+              <div class="library-list" id="idea-list"><div class="empty-state">Belum ada ide tersimpan. Tambahkan ide melalui Content Planner.</div></div>
+            </section>
+          </div>
 
-      <form id="chat-form">
-        <input
-          type="text"
-          id="chat-input"
-          placeholder="Say something to Aivy..."
-          maxlength="2000"
-          autocomplete="off"
-          required
-        >
+          <div>
+            <section class="panel" id="brain">
+              <div class="panel-header">
+                <div><h3 class="panel-title">AI Brain Connection</h3><p class="panel-subtitle">Memakai endpoint Worker yang sudah ada.</p></div>
+                <span class="tag">CLOUDFLARE</span>
+              </div>
+              <div class="notice" style="margin:0 0 12px">Uji koneksi mengirim satu pesan singkat ke model AI dan dapat menggunakan kuota API. Tidak ada API key di browser.</div>
+              <button class="btn btn-primary" id="test-brain-btn" type="button">Uji koneksi AI Brain</button>
+              <div class="chat-log" id="chat-log" aria-live="polite" style="margin-top:14px">
+                <div class="chat-msg assistant">Nara Brain belum diuji. Tekan tombol di atas untuk memastikan Worker merespons.</div>
+              </div>
+              <form class="chat-form" id="chat-form">
+                <input id="chat-input" type="text" maxlength="2000" placeholder="Kirim pesan ke AI Brain..." autocomplete="off" required>
+                <button class="btn" id="chat-send-btn" type="submit">Kirim</button>
+              </form>
+              <p class="helper">Kompatibilitas saat ini: POST /chat, JSON { message }, response { reply }. Worker tidak diubah oleh dashboard ini.</p>
+            </section>
 
-        <button type="submit" id="send-button">
-          Send
-        </button>
-      </form>
-    </section>
+            <section class="panel" id="pipeline">
+              <div class="panel-header"><div><h3 class="panel-title">Production Pipeline</h3><p class="panel-subtitle">Status implementasi yang sebenarnya.</p></div></div>
+              <div class="workflow">
+                <div class="workflow-item"><div class="workflow-num">01</div><div><strong>Content Planner</strong><small>Aktif · penyimpanan lokal browser</small></div></div>
+                <div class="workflow-item"><div class="workflow-num">02</div><div><strong>AI Brain</strong><small>Menunggu pengujian endpoint Worker</small></div></div>
+                <div class="workflow-item"><div class="workflow-num">03</div><div><strong>Voice Generation</strong><small>Belum diintegrasikan</small></div></div>
+                <div class="workflow-item"><div class="workflow-num">04</div><div><strong>Visual & Video</strong><small>Belum diintegrasikan</small></div></div>
+                <div class="workflow-item"><div class="workflow-num">05</div><div><strong>YouTube Publishing</strong><small>Belum diintegrasikan</small></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <footer>NARA AI CREATOR · Development Build 0.1 · Local-first workspace</footer>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <p id="message">Aivy is waiting...</p>
+  <script>
+    "use strict";
 
-  </main>
+    // API contract yang digunakan aplikasi Aivy sebelumnya.
+    // Jangan menaruh API key atau secret di file frontend ini.
+    const API_URL = "https://aivy-ai-brain.bayudlaks.workers.dev/chat";
+    const REQUEST_TIMEOUT_MS = 45000;
+    const STORAGE_KEY = "nara_creator_ideas_v1";
 
-  <script src="app.js"></script>
+    const $ = (id) => document.getElementById(id);
+    const ideaForm = $("idea-form");
+    const ideaTitle = $("idea-title");
+    const ideaFormat = $("idea-format");
+    const ideaCategory = $("idea-category");
+    const ideaNotes = $("idea-notes");
+    const ideaList = $("idea-list");
+    const draftOutput = $("draft-output");
+    const chatLog = $("chat-log");
+
+    let ideas = loadIdeas();
+    let selectedIdeaId = null;
+    let currentDraft = "";
+    let toastTimer = null;
+
+    function loadIdeas() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string" && typeof item.title === "string") : [];
+      } catch (error) {
+        console.error("NARA storage read error:", error);
+        return [];
+      }
+    }
+
+    function persistIdeas() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+        return true;
+      } catch (error) {
+        console.error("NARA storage write error:", error);
+        showToast("Tidak bisa menyimpan. Periksa ruang penyimpanan browser.");
+        return false;
+      }
+    }
+
+    function makeId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      return "nara-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function formatDate(value) {
+      try { return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
+      catch { return "Tanggal tidak tersedia"; }
+    }
+
+    function renderIdeas() {
+      $("idea-count").textContent = ideas.length + (ideas.length === 1 ? " IDEA" : " IDEAS");
+      ideaList.replaceChildren();
+      if (!ideas.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Belum ada ide tersimpan. Tambahkan ide melalui Content Planner.";
+        ideaList.appendChild(empty);
+        return;
+      }
+
+      [...ideas].sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt)).forEach((idea) => {
+        const card = document.createElement("article");
+        card.className = "idea-card" + (idea.id === selectedIdeaId ? " selected" : "");
+        const top = document.createElement("div");
+        top.className = "idea-card-top";
+        const info = document.createElement("div");
+        const title = document.createElement("h4");
+        title.textContent = idea.title;
+        const meta = document.createElement("div");
+        meta.className = "idea-meta";
+        meta.textContent = `${idea.format || "Shorts"} · ${idea.category || "Lainnya"} · ${formatDate(idea.updatedAt || idea.createdAt)}`;
+        info.append(title, meta);
+        const actions = document.createElement("div");
+        actions.className = "idea-actions";
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "mini-btn";
+        openBtn.textContent = "Buka";
+        openBtn.setAttribute("aria-label", "Buka ide " + idea.title);
+        openBtn.addEventListener("click", () => selectIdea(idea.id));
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "mini-btn";
+        deleteBtn.textContent = "×";
+        deleteBtn.setAttribute("aria-label", "Hapus ide " + idea.title);
+        deleteBtn.addEventListener("click", () => deleteIdea(idea.id));
+        actions.append(openBtn, deleteBtn);
+        top.append(info, actions);
+        card.appendChild(top);
+        ideaList.appendChild(card);
+      });
+    }
+
+    function selectIdea(id) {
+      const idea = ideas.find((item) => item.id === id);
+      if (!idea) return;
+      selectedIdeaId = id;
+      ideaTitle.value = idea.title;
+      ideaFormat.value = idea.format || "Shorts";
+      ideaCategory.value = idea.category || "Lainnya";
+      ideaNotes.value = idea.notes || "";
+      currentDraft = idea.script || "";
+      showDraft(currentDraft);
+      renderIdeas();
+      showToast("Ide dimuat ke editor.");
+      document.getElementById("planner").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showDraft(text) {
+      currentDraft = text || "";
+      draftOutput.textContent = currentDraft || "Naskah yang dihasilkan akan muncul di sini.";
+      draftOutput.classList.toggle("output-empty", !currentDraft);
+      $("copy-output-btn").disabled = !currentDraft;
+      $("save-output-btn").disabled = !currentDraft;
+    }
+
+    function saveCurrentIdea() {
+      const title = ideaTitle.value.trim();
+      if (!title) {
+        ideaTitle.focus();
+        showToast("Isi judul atau ide terlebih dahulu.");
+        return;
+      }
+      const now = new Date().toISOString();
+      const existing = ideas.find((item) => item.id === selectedIdeaId);
+      if (existing) {
+        existing.title = title;
+        existing.format = ideaFormat.value;
+        existing.category = ideaCategory.value;
+        existing.notes = ideaNotes.value.trim();
+        existing.updatedAt = now;
+      } else {
+        const item = {
+          id: makeId(), title, format: ideaFormat.value, category: ideaCategory.value,
+          notes: ideaNotes.value.trim(), script: "", createdAt: now, updatedAt: now
+        };
+        ideas.unshift(item);
+        selectedIdeaId = item.id;
+      }
+      if (persistIdeas()) {
+        renderIdeas();
+        showToast("Ide berhasil disimpan di perangkat ini.");
+      }
+    }
+
+    function clearEditor() {
+      selectedIdeaId = null;
+      ideaForm.reset();
+      $("script-instructions").value = "";
+      showDraft("");
+      renderIdeas();
+      ideaTitle.focus();
+    }
+
+    function deleteIdea(id) {
+      const idea = ideas.find((item) => item.id === id);
+      if (!idea || !window.confirm(`Hapus ide "${idea.title}" dari penyimpanan browser?`)) return;
+      ideas = ideas.filter((item) => item.id !== id);
+      if (selectedIdeaId === id) clearEditor();
+      persistIdeas();
+      renderIdeas();
+      showToast("Ide dihapus.");
+    }
+
+    async function callBrain(message) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+          signal: controller.signal
+        });
+        const raw = await response.text();
+        let result;
+        try { result = JSON.parse(raw); }
+        catch { throw new Error("Worker mengirim respons yang bukan JSON."); }
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${result.details || result.error || "Permintaan gagal."}`);
+        }
+        if (typeof result.reply !== "string" || !result.reply.trim()) {
+          throw new Error("Respons Worker tidak memiliki properti 'reply' yang valid.");
+        }
+        return result.reply.trim();
+      } catch (error) {
+        if (error.name === "AbortError") throw new Error("Permintaan melewati batas waktu 45 detik.");
+        if (error instanceof TypeError) throw new Error("Tidak dapat menghubungi Worker. Periksa koneksi internet, CORS, dan status Cloudflare Worker.");
+        throw error;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function addChatMessage(role, text) {
+      const bubble = document.createElement("div");
+      bubble.className = "chat-msg " + role;
+      bubble.textContent = text;
+      chatLog.appendChild(bubble);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    async function testBrain() {
+      const button = $("test-brain-btn");
+      button.disabled = true;
+      button.textContent = "Menguji koneksi...";
+      $("brain-status").textContent = "Sedang diuji";
+      $("brain-dot").className = "status-dot";
+      addChatMessage("system", "Mengirim satu permintaan uji ke AI Brain...");
+      try {
+        const reply = await callBrain("Balas persis dengan teks berikut dan tanpa tambahan apa pun: NARA_BRAIN_OK");
+        $("brain-status").textContent = "Terhubung";
+        $("brain-dot").className = "status-dot good";
+        $("brain-detail").textContent = "Worker merespons melalui /chat";
+        addChatMessage("assistant", "Uji berhasil. Respons Worker: " + reply);
+        showToast("AI Brain berhasil merespons.");
+      } catch (error) {
+        $("brain-status").textContent = "Gagal terhubung";
+        $("brain-dot").className = "status-dot bad";
+        $("brain-detail").textContent = "Periksa Worker, CORS, atau kuota";
+        addChatMessage("system", "Uji koneksi gagal: " + error.message);
+        showToast("AI Brain belum dapat dihubungi.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Uji koneksi AI Brain";
+      }
+    }
+
+    async function runChat(message) {
+      const button = $("chat-send-btn");
+      button.disabled = true;
+      try {
+        addChatMessage("user", message);
+        const reply = await callBrain(message);
+        addChatMessage("assistant", reply);
+      } catch (error) {
+        addChatMessage("system", "Gagal: " + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function generateIdeaWithAI() {
+      const button = $("generate-idea-btn");
+      button.disabled = true;
+      button.textContent = "Sedang mencari...";
+      try {
+        const category = ideaCategory.value;
+        const hint = ideaTitle.value.trim();
+        const reply = await callBrain(
+          "Kamu membantu Nara, kreator YouTube Indonesia. Buat SATU ide konten orisinal dalam kategori: " + category + ". " +
+          (hint ? "Arah atau kata kunci dari pemilik kanal: " + hint + ". " : "") +
+          "Gunakan bahasa Indonesia natural. Berikan: Judul, Hook 1 kalimat, Sudut pembahasan, dan alasan menarik. Jangan mengarang data atau sumber."
+        );
+        if (!ideaTitle.value.trim()) ideaTitle.value = reply.split("\n").find((line) => line.trim())?.replace(/^Judul\s*:\s*/i, "").replace(/^#+\s*/, "").slice(0, 180) || "Ide baru dari Nara AI";
+        ideaNotes.value = reply;
+        showDraft(reply);
+        showToast("Ide dari AI siap ditinjau. Simpan bila sesuai.");
+      } catch (error) {
+        addChatMessage("system", "Pembuatan ide gagal: " + error.message);
+        showToast("AI gagal membuat ide.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "✧ Bantu cari ide (AI)";
+      }
+    }
+
+    async function generateScript() {
+      const title = ideaTitle.value.trim();
+      if (!title) {
+        showToast("Pilih atau isi ide konten terlebih dahulu.");
+        ideaTitle.focus();
+        return;
+      }
+      const button = $("generate-script-btn");
+      button.disabled = true;
+      button.textContent = "Menulis naskah...";
+      try {
+        const format = ideaFormat.value;
+        const length = format === "Shorts" ? "sekitar 30–60 detik" : "sekitar 5–10 menit";
+        const prompt =
+          "Bertindak sebagai penulis naskah untuk Nara, kreator YouTube Indonesia. Persona: hangat, cerdas, penasaran, conversational, jenaka seperlunya, tidak menggurui, dan berani mengakui ketidakpastian. " +
+          "Tulis draf " + format + " dengan durasi " + length + ". Ide/judul: " + title + ". Kategori: " + ideaCategory.value + ". Catatan: " + (ideaNotes.value.trim() || "Tidak ada") + ". Instruksi tambahan: " + ($("script-instructions").value.trim() || "Tidak ada") + ". " +
+          "Susun dalam bahasa Indonesia. Sertakan: (1) judul kerja, (2) hook, (3) naskah narasi lengkap, (4) saran visual per bagian, (5) closing, (6) daftar klaim atau fakta yang perlu diverifikasi. Jangan menciptakan kutipan, angka, penelitian, atau sumber. Tandai bagian yang membutuhkan riset. Jangan mengklaim riset sudah dilakukan."
+        ;
+        const reply = await callBrain(prompt);
+        showDraft(reply);
+        if (selectedIdeaId) {
+          const item = ideas.find((entry) => entry.id === selectedIdeaId);
+          if (item) item.script = reply;
+        }
+        showToast("Draf naskah selesai. Periksa fakta sebelum digunakan.");
+      } catch (error) {
+        addChatMessage("system", "Pembuatan naskah gagal: " + error.message);
+        showToast("AI gagal membuat naskah.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "✧ Buat naskah dengan AI";
+      }
+    }
+
+    ideaForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveCurrentIdea();
+    });
+    $("clear-form-btn").addEventListener("click", clearEditor);
+    $("generate-idea-btn").addEventListener("click", generateIdeaWithAI);
+    $("generate-script-btn").addEventListener("click", generateScript);
+    $("test-brain-btn").addEventListener("click", testBrain);
+    $("copy-output-btn").addEventListener("click", async () => {
+      if (!currentDraft) return;
+      try {
+        await navigator.clipboard.writeText(currentDraft);
+        showToast("Naskah disalin.");
+      } catch {
+        showToast("Clipboard tidak tersedia di browser ini.");
+      }
+    });
+    $("save-output-btn").addEventListener("click", () => {
+      if (!currentDraft) return;
+      if (!selectedIdeaId) saveCurrentIdea();
+      const item = ideas.find((entry) => entry.id === selectedIdeaId);
+      if (!item) return;
+      item.script = currentDraft;
+      item.updatedAt = new Date().toISOString();
+      if (persistIdeas()) {
+        renderIdeas();
+        showToast("Naskah disimpan bersama ide.");
+      }
+    });
+    $("delete-all-btn").addEventListener("click", () => {
+      if (!ideas.length) return;
+      if (!window.confirm("Hapus semua ide dan naskah yang tersimpan di browser ini? Tindakan ini tidak bisa dibatalkan.")) return;
+      ideas = [];
+      selectedIdeaId = null;
+      clearEditor();
+      persistIdeas();
+      renderIdeas();
+      showToast("Semua ide lokal telah dihapus.");
+    });
+    $("chat-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $("chat-input");
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = "";
+      await runChat(message);
+    });
+
+    document.querySelectorAll(".nav a").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".nav a").forEach((item) => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+
+    $("today-label").textContent = new Intl.DateTimeFormat("id-ID", { dateStyle: "full" }).format(new Date());
+    renderIdeas();
+  </script>
 </body>
 </html>
